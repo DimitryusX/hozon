@@ -56,12 +56,16 @@ Inside the container, database and archives stay under `/data` (Docker volume `h
 
 ### Nginx Proxy Manager
 
+The container is always named **`hozon-server`** (so NPM does not see `hozon-web-hozon-server`).
+
 1. Find the NPM Docker network: `docker network ls`
 2. In `.env` set `HOZON_PROXY_NETWORK` to that name (example: `nginx-proxy-manager_default`)
-3. Start with both Compose files:
+3. Start / stop / logs:
 
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.npm.yml up --build -d
+./deploy.sh up
+./deploy.sh logs
+./deploy.sh down
 ```
 
 4. In NPM create a Proxy Host → Forward Hostname/IP `hozon-server`, port `8080`, scheme `http`, enable SSL as usual.
