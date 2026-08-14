@@ -1,0 +1,22 @@
+services:
+  hozon-server:
+    build: .
+    ports:
+      - "${HOZON_HOST_PORT:-8080}:8080"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Keep container paths stable; other HOZON_* come from .env when present
+      HOZON_SERVER_ADDR: ":8080"
+      HOZON_DATABASE_PATH: ${HOZON_DATABASE_PATH:-/data/hozon.db}
+      HOZON_DATA_DIR: ${HOZON_DATA_DIR:-/data}
+      HOZON_MAX_UPLOAD_SIZE: ${HOZON_MAX_UPLOAD_SIZE:-10737418240}
+      HOZON_TOKEN_TTL: ${HOZON_TOKEN_TTL:-0}
+      HOZON_PROJECT_URL: ${HOZON_PROJECT_URL:-https://github.com/DimitryusX/hozon}
+    volumes:
+      - hozon-data:/data
+    restart: unless-stopped
+
+volumes:
+  hozon-data:

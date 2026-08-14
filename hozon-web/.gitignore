@@ -1,0 +1,21 @@
+# binary
+/bin/
+*.exe
+*.test
+*.out
+
+# data
+/data/
+*.db
+*.db-wal
+*.db-shm
+
+# local env (keep .env.example)
+.env
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+
+*.tmp

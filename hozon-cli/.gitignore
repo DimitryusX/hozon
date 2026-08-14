@@ -1,0 +1,21 @@
+# binary
+/bin/
+/dist/
+*.exe
+*.test
+*.out
+
+# data
+/data/
+*.db
+*.db-wal
+*.db-shm
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+
+# temp
+*.tar.gz
+*.tmp

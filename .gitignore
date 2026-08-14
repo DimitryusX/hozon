@@ -1,0 +1,32 @@
+# Git ignore (repository root)
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+
+# Env and secrets (keep *.example)
+.env
+.env.local
+**/.env
+!**/.env.example
+
+# Build artefacts
+**/bin/
+**/dist/
+*.exe
+*.test
+*.out
+
+# Runtime data
+**/data/
+*.db
+*.db-wal
+*.db-shm
+
+# Archives / temp
+*.tar.gz
+*.tmp
