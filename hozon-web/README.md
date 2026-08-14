@@ -49,11 +49,32 @@ Settings are read from environment variables. With Docker Compose, put them in `
 | `HOZON_MAX_UPLOAD_SIZE` | `10737418240` (10 GiB) | Max upload size in bytes |
 | `HOZON_TOKEN_TTL` | `0` | Token TTL in seconds (`0` = until revoked) |
 | `HOZON_HOST_PORT` | `8080` | Host port mapped by Docker Compose |
+| `HOZON_PROXY_NETWORK` | — | External Docker network for Nginx Proxy Manager (with `docker-compose.npm.yml`) |
 | `HOZON_PROJECT_URL` | `https://github.com/DimitryusX/hozon` | Link on the stub page at `/` |
 
 Inside the container, database and archives stay under `/data` (Docker volume `hozon-data`).
 
-For production, put the server behind a reverse proxy with HTTPS.
+### Nginx Proxy Manager
+
+1. Find the NPM Docker network: `docker network ls`
+2. In `.env` set `HOZON_PROXY_NETWORK` to that name (example: `nginx-proxy-manager_default`)
+3. Start with both Compose files:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.npm.yml up --build -d
+```
+
+4. In NPM create a Proxy Host → Forward Hostname/IP `hozon-server`, port `8080`, scheme `http`, enable SSL as usual.
+5. In **Custom Nginx Configuration** set a body size at least as large as `HOZON_MAX_UPLOAD_SIZE` (example for 512 MiB):
+
+```nginx
+client_max_body_size 512m;
+proxy_read_timeout 3600s;
+proxy_send_timeout 3600s;
+proxy_request_buffering off;
+```
+
+CLI clients then use your public URL, e.g. `hozon server https://hozon.cloud`.
 
 ## Stub page
 

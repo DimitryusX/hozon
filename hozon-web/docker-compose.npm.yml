@@ -1,0 +1,29 @@
+# Join the Docker network used by Nginx Proxy Manager.
+#
+# 1. Find the network name:
+#      docker network ls
+# 2. Put it in .env:
+#      HOZON_PROXY_NETWORK=nginx-proxy-manager_default
+# 3. Start:
+#      docker compose -f docker-compose.yml -f docker-compose.npm.yml up --build -d
+#
+# In NPM → Proxy Host:
+#   Domain:   hozon.cloud   (or yours)
+#   Scheme:   http
+#   Forward:  hozon-server
+#   Port:     8080
+# Custom Nginx Configuration (must match HOZON_MAX_UPLOAD_SIZE, e.g. 512m):
+#   client_max_body_size 512m;
+#   proxy_read_timeout 3600s;
+#   proxy_send_timeout 3600s;
+#   proxy_request_buffering off;
+
+services:
+  hozon-server:
+    networks:
+      - npm
+
+networks:
+  npm:
+    external: true
+    name: ${HOZON_PROXY_NETWORK:?Set HOZON_PROXY_NETWORK in .env to your Nginx Proxy Manager Docker network name}

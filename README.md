@@ -81,7 +81,7 @@ hozon list | info <name> | pull <name> | delete <name>
 
 ### Server env (see `hozon-web/.env.example`)
 
-`HOZON_SERVER_ADDR`, `HOZON_DATABASE_PATH`, `HOZON_DATA_DIR`, `HOZON_MAX_UPLOAD_SIZE`, `HOZON_TOKEN_TTL`, `HOZON_HOST_PORT`, `HOZON_PROJECT_URL`
+`HOZON_SERVER_ADDR`, `HOZON_DATABASE_PATH`, `HOZON_DATA_DIR`, `HOZON_MAX_UPLOAD_SIZE`, `HOZON_TOKEN_TTL`, `HOZON_HOST_PORT`, `HOZON_PROJECT_URL`, `HOZON_PROXY_NETWORK` (with `docker-compose.npm.yml`)
 
 ## MVP limits
 
