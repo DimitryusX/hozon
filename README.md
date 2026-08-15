@@ -4,6 +4,8 @@ Independent directory snapshots — not Git. No commits, branches, or diffs. Eac
 
 **hozon** (保存) is Japanese for *preservation*.
 
+![hozon — independent directory snapshots for the CLI](./docs/hozon-preview.jpg)
+
 **Repository:** https://github.com/DimitryusX/hozon  
 **Author:** Dmytro (dmytro@nexol.io)
 

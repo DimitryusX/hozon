@@ -55,6 +55,15 @@ func TestUIServesStub(t *testing.T) {
 	if strings.Contains(html, "auth-form") || strings.Contains(html, "Register") {
 		t.Fatalf("auth UI should be removed: %s", html)
 	}
+	if !strings.Contains(html, `/favicon/favicon.svg`) || !strings.Contains(html, `/favicon/site.webmanifest`) {
+		t.Fatalf("missing favicon links: %s", html)
+	}
+	if !strings.Contains(html, `og:image" content="https://hozon.cloud/og/main.jpg"`) {
+		t.Fatalf("missing og:image: %s", html)
+	}
+	if !strings.Contains(html, `twitter:card" content="summary_large_image"`) {
+		t.Fatalf("missing twitter:card: %s", html)
+	}
 
 	css, err := http.Get(ts.URL + "/app.css")
 	if err != nil {
@@ -63,5 +72,25 @@ func TestUIServesStub(t *testing.T) {
 	defer css.Body.Close()
 	if css.StatusCode != http.StatusOK {
 		t.Fatalf("css status %d", css.StatusCode)
+	}
+
+	for _, path := range []string{
+		"/favicon/favicon.svg",
+		"/favicon/favicon.ico",
+		"/favicon/favicon-96x96.png",
+		"/favicon/apple-touch-icon.png",
+		"/favicon/site.webmanifest",
+		"/favicon/web-app-manifest-192x192.png",
+		"/favicon/web-app-manifest-512x512.png",
+		"/og/main.jpg",
+	} {
+		resp, err := http.Get(ts.URL + path)
+		if err != nil {
+			t.Fatalf("%s: %v", path, err)
+		}
+		resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			t.Fatalf("%s status %d", path, resp.StatusCode)
+		}
 	}
 }
