@@ -2,9 +2,9 @@ package version
 
 // Values can be overridden at link time:
 //
-//	go build -ldflags "-X github.com/DimitryusX/hozon/hozon-cli/internal/version.Version=1.0.0"
+//	go build -ldflags "-X github.com/DimitryusX/hozon/hozon-cli/internal/version.Version=1.1.0"
 var (
-	Version = "1.0.0"
+	Version = "1.1.0"
 	Commit  = "none"
 	Date    = "unknown"
 )

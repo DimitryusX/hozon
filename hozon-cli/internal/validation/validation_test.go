@@ -1,15 +1,15 @@
 package validation_test
 
 import (
+	"regexp"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/DimitryusX/hozon/hozon-cli/internal/validation"
 )
 
 func TestValidateSnapshotName(t *testing.T) {
-	ok := []string{"before-unity-update", "xcom-game_2026-08-03_01-51-24", "а-б", "a.b_c-1"}
+	ok := []string{"before-unity-update", "test-name_2026-08-03_01-51-24", "а-б", "a.b_c-1"}
 	for _, n := range ok {
 		if err := validation.ValidateSnapshotName(n); err != nil {
 			t.Fatalf("%q should be valid: %v", n, err)
@@ -28,11 +28,13 @@ func TestValidateSnapshotName(t *testing.T) {
 }
 
 func TestGenerateSnapshotName(t *testing.T) {
-	ts := time.Date(2026, 8, 3, 1, 51, 24, 0, time.UTC)
-	got := validation.GenerateSnapshotName("/tmp/xcom-game", ts)
-	want := "xcom-game_2026-08-03_01-51-24"
-	if got != want {
-		t.Fatalf("got %q want %q", got, want)
+	re := regexp.MustCompile(`^test-name_\d{4}$`)
+	got := validation.GenerateSnapshotName("/tmp/test-name")
+	if !re.MatchString(got) {
+		t.Fatalf("got %q, want test-name_NNNN", got)
+	}
+	if err := validation.ValidateSnapshotName(got); err != nil {
+		t.Fatalf("generated name invalid: %v", err)
 	}
 }
 

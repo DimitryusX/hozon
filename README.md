@@ -31,8 +31,14 @@ UI / API: http://localhost:8080/ · Health: `/healthz`
 
 ```bash
 cd hozon-cli
-make install            # → ~/.local/bin/hozon
+make install            # Linux/macOS → ~/.local/bin/hozon
 hozon version
+```
+
+Windows (no Make): `winget install GoLang.Go`, then in `hozon-cli`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
 Other OS: `make release` → binaries in `dist/`.
@@ -49,7 +55,8 @@ Token is saved locally; password is not asked again until `hozon logout`.
 **4. Snapshots**
 
 ```bash
-hozon push --name before-refactor
+hozon push before-refactor
+# or: hozon push --name before-refactor
 hozon list
 hozon pull before-refactor
 ```
@@ -77,6 +84,7 @@ Optional `.hozonignore` in the project root (gitignore-like).
 hozon version
 hozon server <url>
 hozon register | login | logout
+hozon push [NAME]
 hozon push [--name NAME]
 hozon list | info <name> | pull <name> | delete <name>
 ```

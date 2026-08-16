@@ -2,10 +2,10 @@ package validation
 
 import (
 	"fmt"
+	"math/rand/v2"
 	"path/filepath"
 	"regexp"
 	"strings"
-	"time"
 	"unicode/utf8"
 )
 
@@ -81,13 +81,14 @@ func isLetterOrDigit(r rune) bool {
 	return snapshotNameRe.MatchString(string(r))
 }
 
-// GenerateSnapshotName builds "<folder>_<YYYY-MM-DD_HH-mm-ss>".
-func GenerateSnapshotName(folder string, t time.Time) string {
+// GenerateSnapshotName builds "<folder>_<NNNN>" with a random 4-digit suffix.
+// Creation time is stored separately on the server, so it is not part of the name.
+func GenerateSnapshotName(folder string) string {
 	base := SanitizeFolderName(folder)
-	ts := t.Format("2006-01-02_15-04-05")
-	name := base + "_" + ts
+	suffix := fmt.Sprintf("%04d", rand.IntN(10000))
+	name := base + "_" + suffix
 	if err := ValidateSnapshotName(name); err != nil {
-		name = "snapshot_" + ts
+		name = "snapshot_" + suffix
 	}
 	return name
 }

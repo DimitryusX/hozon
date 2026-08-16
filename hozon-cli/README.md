@@ -23,9 +23,41 @@ hozon --help
 make uninstall        # removes ~/.local/bin/hozon
 ```
 
-Ensure `~/.local/bin` is on your `PATH`.
+Ensure `~/.local/bin` is on your `PATH`. Install also registers bash/zsh tab completion.
+
+### Windows
+
+`make install` needs GNU Make and Unix tools — use the PowerShell installer instead.
+
+1. Install Go (if needed), then **open a new terminal**:
+
+```powershell
+winget install GoLang.Go
+```
+
+2. Build and install to `%USERPROFILE%\bin` (adds that folder to your user `PATH` if missing, and registers PowerShell tab completion):
+
+```powershell
+cd hozon-cli
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+hozon version
+```
+
+Optional custom directory:
+
+```powershell
+.\install.ps1 -BinDir "$env:LOCALAPPDATA\hozon\bin"
+```
+
+Or build only (no install):
+
+```powershell
+go build -o bin\hozon.exe .\cmd\hozon
+```
 
 ### Cross-compile (Linux, macOS, Windows)
+
+On Linux/macOS (or WSL) with Make:
 
 ```bash
 make release          # → dist/hozon-<os>-<arch>[.exe]
@@ -91,17 +123,44 @@ hozon login                            # existing account + save token
 hozon logout                           # revoke token locally (and on server when possible)
 
 hozon push                             # snapshot current directory
+hozon push before-refactor             # same as --name
 hozon push --name before-refactor
 
 hozon list
+hozon ls                              # alias for list
 hozon info <snapshot-name>
 hozon pull <snapshot-name>
 hozon pull <snapshot-name> --into ./restored
 hozon delete <snapshot-name>
+hozon remove <snapshot-name>          # alias for delete
 hozon delete <snapshot-name> --yes
 ```
 
-Default snapshot name: `<folder>_<YYYY-MM-DD_HH-mm-ss>`.
+Default snapshot name: `<folder>_<NNNN>` (random 4-digit suffix; creation time is stored on the server).
+
+## Tab completion
+
+After install, snapshot names autocomplete for `info`, `pull`, `delete` / `remove`:
+
+```bash
+hozon pull <Tab>
+hozon delete xo<Tab>
+```
+
+Names are fetched from the server and cached locally for 10 seconds (`completion-cache.json` next to `config.json`).
+
+Manual setup (if you skipped install hooks):
+
+```bash
+# bash
+hozon completion bash > ~/.local/share/bash-completion/completions/hozon
+
+# zsh
+hozon completion zsh > ~/.zfunc/_hozon
+
+# PowerShell (add to $PROFILE)
+hozon completion powershell | Out-String | Invoke-Expression
+```
 
 ## `.hozonignore`
 

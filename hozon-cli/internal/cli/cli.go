@@ -18,6 +18,7 @@ import (
 
 	"github.com/DimitryusX/hozon/hozon-cli/internal/archive"
 	"github.com/DimitryusX/hozon/hozon-cli/internal/client"
+	"github.com/DimitryusX/hozon/hozon-cli/internal/completion"
 	"github.com/DimitryusX/hozon/hozon-cli/internal/config"
 	"github.com/DimitryusX/hozon/hozon-cli/internal/ignore"
 	"github.com/DimitryusX/hozon/hozon-cli/internal/progress"
@@ -281,10 +282,11 @@ func newLogoutCmd() *cobra.Command {
 }
 
 func newPushCmd() *cobra.Command {
-	var name string
+	var nameFlag string
 	cmd := &cobra.Command{
-		Use:   "push",
+		Use:   "push [name]",
 		Short: "Create a snapshot of the current directory",
+		Args:  cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			ctx, cancel := withSignalContext()
 			defer cancel()
@@ -297,8 +299,15 @@ func newPushCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
+			name := nameFlag
+			if len(args) == 1 {
+				if name != "" && name != args[0] {
+					return fmt.Errorf("conflicting snapshot names: %q and --name %q", args[0], name)
+				}
+				name = args[0]
+			}
 			if name == "" {
-				name = validation.GenerateSnapshotName(cwd, time.Now())
+				name = validation.GenerateSnapshotName(cwd)
 			}
 			if err := validation.ValidateSnapshotName(name); err != nil {
 				return err
@@ -365,14 +374,15 @@ func newPushCmd() *cobra.Command {
 			return nil
 		},
 	}
-	cmd.Flags().StringVar(&name, "name", "", "Snapshot name")
+	cmd.Flags().StringVar(&nameFlag, "name", "", "Snapshot name (same as positional argument)")
 	return cmd
 }
 
 func newListCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "list",
-		Short: "List snapshots",
+		Use:     "list",
+		Aliases: []string{"ls"},
+		Short:   "List snapshots",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			ctx, cancel := withSignalContext()
 			defer cancel()
@@ -398,11 +408,29 @@ func newListCmd() *cobra.Command {
 	}
 }
 
+func completeSnapshotNames(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
+	if len(args) != 0 {
+		return nil, cobra.ShellCompDirectiveNoFileComp
+	}
+	cfg, err := config.LoadOrEmpty()
+	if err != nil || cfg.ServerURL == "" || cfg.Token == "" {
+		return nil, cobra.ShellCompDirectiveNoFileComp
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	names, err := completion.SnapshotNames(ctx, cfg, client.New(cfg.ServerURL, cfg.Token))
+	if err != nil {
+		return nil, cobra.ShellCompDirectiveNoFileComp
+	}
+	return names, cobra.ShellCompDirectiveNoFileComp
+}
+
 func newInfoCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "info <snapshot-name>",
-		Short: "Show snapshot details",
-		Args:  cobra.ExactArgs(1),
+		Use:               "info <snapshot-name>",
+		Short:             "Show snapshot details",
+		Args:              cobra.ExactArgs(1),
+		ValidArgsFunction: completeSnapshotNames,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			ctx, cancel := withSignalContext()
 			defer cancel()
@@ -430,9 +458,10 @@ func newInfoCmd() *cobra.Command {
 func newPullCmd() *cobra.Command {
 	var into string
 	cmd := &cobra.Command{
-		Use:   "pull <snapshot-name>",
-		Short: "Download and restore a snapshot",
-		Args:  cobra.ExactArgs(1),
+		Use:               "pull <snapshot-name>",
+		Short:             "Download and restore a snapshot",
+		Args:              cobra.ExactArgs(1),
+		ValidArgsFunction: completeSnapshotNames,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			ctx, cancel := withSignalContext()
 			defer cancel()
@@ -506,9 +535,11 @@ func newPullCmd() *cobra.Command {
 func newDeleteCmd() *cobra.Command {
 	var yes bool
 	cmd := &cobra.Command{
-		Use:   "delete <snapshot-name>",
-		Short: "Delete a snapshot",
-		Args:  cobra.ExactArgs(1),
+		Use:               "delete <snapshot-name>",
+		Aliases:           []string{"remove"},
+		Short:             "Delete a snapshot",
+		Args:              cobra.ExactArgs(1),
+		ValidArgsFunction: completeSnapshotNames,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			ctx, cancel := withSignalContext()
 			defer cancel()
