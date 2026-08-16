@@ -35,13 +35,15 @@ Ensure `~/.local/bin` is on your `PATH`. Install also registers bash/zsh tab com
 winget install GoLang.Go
 ```
 
-2. Build and install to `%USERPROFILE%\bin` (adds that folder to your user `PATH` if missing, and registers PowerShell tab completion):
+2. Build and install to `%USERPROFILE%\bin` (adds `PATH` if needed, sets `ExecutionPolicy CurrentUser=RemoteSigned`, and registers PowerShell tab completion):
 
 ```powershell
 cd hozon-cli
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 hozon version
 ```
+
+No admin rights required. Open a **new** terminal after install, then try `hozon pull <Tab>`.
 
 Optional custom directory:
 
@@ -144,10 +146,12 @@ After install, snapshot names autocomplete for `info`, `pull`, `delete` / `remov
 
 ```bash
 hozon pull <Tab>
-hozon delete xo<Tab>
+hozon delete ho<Tab>
 ```
 
 Names are fetched from the server and cached locally for 10 seconds (`completion-cache.json` next to `config.json`).
+
+On Windows, `install.ps1` sets `ExecutionPolicy -Scope CurrentUser RemoteSigned` (no admin) and adds one line to your PowerShell `$PROFILE`.
 
 Manual setup (if you skipped install hooks):
 
@@ -157,8 +161,12 @@ hozon completion bash > ~/.local/share/bash-completion/completions/hozon
 
 # zsh
 hozon completion zsh > ~/.zfunc/_hozon
+```
 
-# PowerShell (add to $PROFILE)
+```powershell
+# PowerShell (once; no admin)
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+# then add to $PROFILE, or run once per session:
 hozon completion powershell | Out-String | Invoke-Expression
 ```
 

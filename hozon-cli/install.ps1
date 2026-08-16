@@ -68,12 +68,35 @@ if ($pathEntries -notcontains $BinDir) {
     Write-Host "Run: hozon version"
 }
 
-# Register PowerShell tab completion (idempotent).
+# Tab completion needs scripts allowed for $PROFILE (CurrentUser only, no admin).
+try {
+    $userPolicy = Get-ExecutionPolicy -Scope CurrentUser
+    if ($userPolicy -notin @("RemoteSigned", "Unrestricted", "Bypass")) {
+        # Process-scoped Bypass (e.g. this installer) can make Set-ExecutionPolicy warn even when
+        # CurrentUser was updated successfully — check the scope afterwards.
+        try {
+            Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned -Force -ErrorAction Stop
+        } catch {
+            # Ignore override-from-Process noise when CurrentUser is already correct.
+        }
+        if ((Get-ExecutionPolicy -Scope CurrentUser) -in @("RemoteSigned", "Unrestricted", "Bypass")) {
+            Write-Host "Set ExecutionPolicy CurrentUser=RemoteSigned (required for PowerShell profile)."
+        } else {
+            Write-Host "Warning: could not set ExecutionPolicy CurrentUser."
+            Write-Host "Run manually (no admin): Set-ExecutionPolicy -Scope CurrentUser RemoteSigned"
+        }
+    }
+} catch {
+    Write-Host "Warning: could not set ExecutionPolicy: $_"
+    Write-Host "Run manually (no admin): Set-ExecutionPolicy -Scope CurrentUser RemoteSigned"
+}
+
 $marker = "# hozon completion"
-$completionLine = 'hozon completion powershell | Out-String | Invoke-Expression'
-$profilePath = $PROFILE.CurrentUserAllHosts
+$completionLine = "hozon completion powershell | Out-String | Invoke-Expression"
+# Only CurrentUserCurrentHost — avoids duplicate loads / extra profile files.
+$profilePath = $PROFILE.CurrentUserCurrentHost
 if (-not $profilePath) {
-    $profilePath = Join-Path $HOME "Documents\PowerShell\Microsoft.PowerShell_profile.ps1"
+    $profilePath = Join-Path $HOME "Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1"
 }
 $profileDir = Split-Path -Parent $profilePath
 if (-not (Test-Path $profileDir)) {
@@ -90,4 +113,11 @@ if ($profileText -notmatch [regex]::Escape($marker)) {
 } else {
     Write-Host "PowerShell tab completion already registered."
 }
-Write-Host "Open a new terminal, then try: hozon pull <Tab>"
+
+try {
+    Invoke-Expression (& $Target completion powershell | Out-String)
+    Write-Host "Tab completion loaded in this session."
+} catch {
+    Write-Host "Open a new terminal to load tab completion."
+}
+Write-Host "Try: hozon pull <Tab>"
