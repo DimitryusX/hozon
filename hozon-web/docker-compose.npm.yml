@@ -1,4 +1,7 @@
 # Join the Docker network used by Nginx Proxy Manager.
+# Does NOT publish a host port — only NPM (and other containers on the
+# same network) can reach hozon-server. That way :8080 is not open on
+# every domain/IP of the host.
 #
 # Prefer:  ./deploy.sh up | down | logs | ps
 #
@@ -19,6 +22,11 @@
 
 services:
   hozon-server:
+    # Replace host port publish from docker-compose.yml (Compose Spec !override).
+    # App still listens on :8080 inside the container; NPM uses the Docker DNS name.
+    ports: !override []
+    expose:
+      - "8080"
     networks:
       - npm
 

@@ -48,7 +48,7 @@ Settings are read from environment variables. With Docker Compose, put them in `
 | `HOZON_DATA_DIR` | `./data` | Root for snapshot archives |
 | `HOZON_MAX_UPLOAD_SIZE` | `10737418240` (10 GiB) | Max upload size in bytes |
 | `HOZON_TOKEN_TTL` | `0` | Token TTL in seconds (`0` = until revoked) |
-| `HOZON_HOST_PORT` | `8080` | Host port mapped by Docker Compose |
+| `HOZON_HOST_PORT` | `8080` | Host port for local Compose only (not used with NPM overlay) |
 | `HOZON_PROXY_NETWORK` | — | External Docker network for Nginx Proxy Manager (with `docker-compose.npm.yml`) |
 | `HOZON_PROJECT_URL` | `https://github.com/DimitryusX/hozon` | Link on the stub page at `/` |
 
@@ -57,6 +57,8 @@ Inside the container, database and archives stay under `/data` (Docker volume `h
 ### Nginx Proxy Manager
 
 The container is always named **`hozon-server`** (so NPM does not see `hozon-web-hozon-server`).
+
+With `./deploy.sh` / `docker-compose.npm.yml`, **no host port is published**. The app is reachable only on the shared Docker network as `hozon-server:8080`, so other domains on the same server cannot open Hozon via `:8080`. Traffic must go through NPM (typically 80/443) for the Proxy Host domain you configure.
 
 1. Find the NPM Docker network: `docker network ls`
 2. In `.env` set `HOZON_PROXY_NETWORK` to that name (example: `nginx-proxy-manager_default`)
@@ -68,7 +70,7 @@ The container is always named **`hozon-server`** (so NPM does not see `hozon-web
 ./deploy.sh down
 ```
 
-4. In NPM create a Proxy Host → Forward Hostname/IP `hozon-server`, port `8080`, scheme `http`, enable SSL as usual.
+4. In NPM create a Proxy Host → Forward Hostname/IP `hozon-server`, port `8080`, scheme `http`, enable SSL as usual. Do **not** forward to the host IP/`localhost:8080`.
 5. In **Custom Nginx Configuration** set a body size at least as large as `HOZON_MAX_UPLOAD_SIZE` (example for 512 MiB):
 
 ```nginx
